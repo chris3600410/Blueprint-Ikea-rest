@@ -1,0 +1,32 @@
+blueprint:
+  name: KNX Lampe 6x Blinken und An
+  description: >
+    Schaltet eine KNX-Lampe 6x ein/aus und lässt sie am Ende eingeschaltet.
+  domain: script
+  input:
+    knx_address:
+      name: KNX Adresse
+      description: Gruppenadresse der Lampe (z.B. 1/0/1)
+      selector:
+        text: {}
+
+sequence:
+  - repeat:
+      count: 6
+      sequence:
+        - service: knx.send
+          data:
+            address: !input knx_address
+            payload: 1
+        - delay: "00:00:0.5"
+        - service: knx.send
+          data:
+            address: !input knx_address
+            payload: 0
+        - delay: "00:00:0.5"
+
+  - service: knx.send
+    data:
+      address: !input knx_address
+      payload: 1
+mode: single
